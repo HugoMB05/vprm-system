@@ -1,5 +1,5 @@
 -- =====================================================================
--- SCRIPT DE DESPLIEGUE OFICIAL - BASE DE DATOS: VPRM_DB
+-- SCRIPT DE DESPLIEGUE OFICIAL CORREGIDO - BASE DE DATOS: VPRM_DB
 -- =====================================================================
 
 USE master;
@@ -29,10 +29,10 @@ CREATE TABLE dbo.estudiantes (
 );
 GO
 
--- Tabla: sesiones
+-- Tabla: sesiones (CORREGIDA PARA SPRING BOOT/HIBERNATE)
 CREATE TABLE dbo.sesiones (
     id_sesion INT IDENTITY(1,1) NOT NULL,
-    nombre VARCHAR(100) NOT NULL,
+    nombre_sesion VARCHAR(100) NOT NULL, -- <-- CAMBIADO DE 'nombre' A 'nombre_sesion'
     duracion_minutos INT NOT NULL,
     fecha_inicio DATETIME NOT NULL DEFAULT GETDATE(),
     fecha_fin DATETIME NULL,
@@ -68,5 +68,5 @@ VALUES
 ('20241106F', 'Walter Rodrigo Vargas Melgar', 2);
 GO
 
-PRINT '¡Estructura completa y datos maestros cargados correctamente en VPRM_DB!';
-GO  
+PRINT '¡Estructura completa corregida y datos maestros cargados correctamente en VPRM_DB!';
+GO
