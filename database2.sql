@@ -66,6 +66,8 @@ INSERT INTO dbo.estudiantes (codigo_estudiante, nombre, huella_id)
 VALUES 
 ('20241209J', 'Hugo Brayan Melgarejo Blanco', 1),
 ('20241106F', 'Walter Rodrigo Vargas Melgar', 2);
+('20241054F', 'Christopher Joshua Pérez Puma', 3),
+('20241052C', 'Adriano Nicolas Reyes Valdivia', 4);
 GO
 
 PRINT '¡Estructura completa corregida y datos maestros cargados correctamente en VPRM_DB!';
