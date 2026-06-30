@@ -7,11 +7,17 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <style>
+        /* Forzamos que las tarjetas mantengan forma cuadrada perfecta sin importar el contenido */
+        .modulo-cuadrado {
+            aspect-ratio: 1 / 1;
+        }
+    </style>
 </head>
 <body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col font-sans">
 
     <header class="bg-gray-800 border-b border-gray-700 p-5 shadow-lg">
-        <div class="max-w-6xl mx-auto flex justify-between items-center">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
             <h1 class="text-2xl font-bold tracking-wider text-blue-400">SISTEMA VPRM</h1>
             <div id="status-badge" class="px-4 py-1.5 rounded-full text-xs font-bold bg-red-900/50 text-red-400 border border-red-700 animate-pulse">
                 SESIÓN INACTIVA
@@ -19,90 +25,82 @@
         </div>
     </header>
 
-    <main class="flex-grow max-w-6xl w-full mx-auto p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+    <main class="flex-grow max-w-7xl w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-4 gap-6">
         
-        <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-md h-fit">
+        <div class="lg:col-span-1 bg-gray-800 p-5 rounded-xl border border-gray-700 shadow-md h-fit">
             <h2 class="text-xl font-semibold mb-4 text-gray-300 border-b border-gray-700 pb-2">Panel del Docente</h2>
             
             <div id="form-sesion" class="space-y-4">
                 <div>
                     <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">Nombre de la Sesión</label>
-                    <input type="text" id="input-nombre" value="Laboratorio de Sistemas - Grupo 1" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500">
+                    <input type="text" id="input-nombre" value="Laboratorio de Sistemas - Grupo 1" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">Duración (Minutos)</label>
-                    <input type="number" id="input-duracion" value="90" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500">
+                    <input type="number" id="input-duracion" value="90" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500">
                 </div>
-                <button onclick="iniciarClase()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-lg cursor-pointer">
+                <button onclick="iniciarClase()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-lg transition-colors shadow-lg cursor-pointer text-sm">
                     Iniciar Control de Aula
                 </button>
             </div>
 
             <div id="panel-activo" class="hidden space-y-4 text-center">
                 <div class="p-4 bg-gray-900/50 border border-gray-700 rounded-xl">
-                    <p class="text-sm text-gray-400">Monitoreando la sesión actual en vivo...</p>
+                    <p class="text-xs text-gray-400">Monitoreando la sesión actual en vivo...</p>
                 </div>
-                <button onclick="finalizarClase()" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-lg cursor-pointer">
+                <button onclick="finalizarClase()" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-2.5 px-4 rounded-lg transition-colors shadow-lg cursor-pointer text-sm">
                     Finalizar Sesión y Guardar
                 </button>
             </div>
         </div>
 
-        <div class="md:grid-cols-2 md:col-span-2 grid grid-cols-1 gap-6">
+        <div class="lg:col-span-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4" id="contenedor-grid-puestos">
             
-            <div id="modulo-1" class="bg-gray-800 p-6 rounded-xl border-2 border-red-600 shadow-md flex flex-col justify-between transition-all duration-300">
-                <div>
-                    <div class="flex justify-between items-start mb-4">
-                        <span class="text-xs font-bold uppercase tracking-widest bg-gray-900 px-3 py-1 rounded-full text-gray-400 border border-gray-700">MÓDULO 01</span>
-                        <span id="estado-txt-1" class="text-xs font-black uppercase tracking-wider text-red-500">DISPONIBLE</span>
-                    </div>
-                    <div class="space-y-3 my-6">
-                        <h3 id="alumno-1" class="text-2xl font-bold text-gray-400">Vacío</h3>
-                        <p id="codigo-1" class="text-sm text-gray-500 font-mono">Sin registro</p>
-                    </div>
-                </div>
-                <div class="bg-gray-900 p-3 rounded-lg border border-gray-700 grid grid-cols-2 gap-2 text-center text-xs font-mono">
-                    <div>
-                        <span class="block text-gray-500 text-[10px]">PRESENTE</span>
-                        <span id="t-presencia-1" class="text-emerald-400 font-bold text-sm">0s</span>
-                    </div>
-                    <div>
-                        <span class="block text-gray-500 text-[10px]">AUSENCIA</span>
-                        <span id="t-ausencia-1" class="text-amber-400 font-bold text-sm">0s</span>
-                    </div>
-                </div>
-            </div>
+            <script>
+                const gridContainer = document.getElementById('contenedor-grid-puestos');
+                let htmlModulos = '';
+                
+                for (let i = 1; i <= 35; i++) {
+                    const numeroFormateado = i < 10 ? '0' + i : i;
+                    htmlModulos += `
+                        <div id="modulo-${i}" class="modulo-cuadrado bg-gray-800 p-3 rounded-xl border-2 border-red-600 shadow-md flex flex-col justify-between transition-all duration-300 text-center">
+                            
+                            <div class="flex justify-between items-center text-[10px] text-gray-400 border-b border-gray-700/50 pb-1.5">
+                                <span class="font-bold bg-gray-900 px-1.5 py-0.5 rounded border border-gray-700">M${numeroFormateado}</span>
+                                <span id="estado-txt-${i}" class="font-black tracking-tight text-red-500">DISPONIBLE</span>
+                            </div>
 
-            <div id="modulo-2" class="bg-gray-800 p-6 rounded-xl border-2 border-red-600 shadow-md flex flex-col justify-between transition-all duration-300">
-                <div>
-                    <div class="flex justify-between items-start mb-4">
-                        <span class="text-xs font-bold uppercase tracking-widest bg-gray-900 px-3 py-1 rounded-full text-gray-400 border border-gray-700">MÓDULO 02</span>
-                        <span id="estado-txt-2" class="text-xs font-black uppercase tracking-wider text-red-500">DISPONIBLE</span>
-                    </div>
-                    <div class="space-y-3 my-6">
-                        <h3 id="alumno-2" class="text-2xl font-bold text-gray-400">Vacío</h3>
-                        <p id="codigo-2" class="text-sm text-gray-500 font-mono">Sin registro</p>
-                    </div>
-                </div>
-                <div class="bg-gray-900 p-3 rounded-lg border border-gray-700 grid grid-cols-2 gap-2 text-center text-xs font-mono">
-                    <div>
-                        <span class="block text-gray-500 text-[10px]">PRESENTE</span>
-                        <span id="t-presencia-2" class="text-emerald-400 font-bold text-sm">0s</span>
-                    </div>
-                    <div>
-                        <span class="block text-gray-500 text-[10px]">AUSENCIA</span>
-                        <span id="t-ausencia-2" class="text-amber-400 font-bold text-sm">0s</span>
-                    </div>
-                </div>
-            </div>
+                            <div class="flex-grow flex flex-col justify-center items-center my-1.5 px-0.5">
+                                <h3 id="alumno-${i}" class="text-xs font-bold text-gray-400 line-clamp-2 leading-tight max-w-full">
+                                    Vacío
+                                </h3>
+                                <p id="codigo-${i}" class="text-[10px] text-gray-500 font-mono mt-0.5 tracking-tighter">Sin registro</p>
+                            </div>
+
+                            <div class="bg-gray-900/80 p-1.5 rounded-lg border border-gray-700/60 grid grid-cols-2 gap-1 font-mono text-[9px]">
+                                <div>
+                                    <span class="block text-gray-500 text-[8px] scale-90">PRESENTE</span>
+                                    <span id="t-presencia-${i}" class="text-emerald-400 font-bold">0s</span>
+                                </div>
+                                <div>
+                                    <span class="block text-gray-500 text-[8px] scale-90">AUSENCIA</span>
+                                    <span id="t-ausencia-${i}" class="text-amber-400 font-bold">0s</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    `;
+                }
+                gridContainer.innerHTML = htmlModulos;
+            </script>
 
         </div>
     </main>
 
     <script>
         let stompClient = null;
+        const TOTAL_MODULOS = 35; // Constante global para control total del aula
 
-        // Al cargar la página, verificamos si el servidor ya tiene una sesión corriendo
         window.onload = function() {
             verificarEstadoServidor();
             conectarWebSocket();
@@ -120,10 +118,9 @@
         function conectarWebSocket() {
             const socket = new SockJS('/vprm-websocket');
             stompClient = Stomp.over(socket);
-            stompClient.debug = null; // Apaga logs repetitivos en la consola del navegador
+            stompClient.debug = null;
             
             stompClient.connect({}, function (frame) {
-                // Suscribirse al canal donde el servicio envía las actualizaciones cada segundo
                 stompClient.subscribe('/topic/puestos', function (response) {
                     const puestos = JSON.parse(response.body);
                     renderizarPuestos(puestos);
@@ -146,13 +143,9 @@
         }
 
         function finalizarClase() {
-            fetch('/api/asistencia/sesion/finalizar', { method: 'POST' })
-            .then(res => {
-                if(res.ok) {
-                    actualizarInterfazUI(false);
-                    resetearPuestosUI();
-                }
-            });
+            window.location.href = '/api/asistencia/sesion/finalizar';
+            actualizarInterfazUI(false);
+            resetearPuestosUI();
         }
 
         function solicitarActualizacionPuestos() {
@@ -164,6 +157,10 @@
         function renderizarPuestos(puestos) {
             puestos.forEach(puesto => {
                 const id = puesto.idModulo;
+                
+                // Evitamos errores en consola si el backend devuelve un ID fuera de los 35 configurados
+                if(id < 1 || id > TOTAL_MODULOS) return;
+
                 const card = document.getElementById(`modulo-${id}`);
                 const txtEstado = document.getElementById(`estado-txt-${id}`);
                 const txtAlumno = document.getElementById(`alumno-${id}`);
@@ -186,20 +183,21 @@
                     txtCodigo.innerText = "Sin registro";
                 }
 
-                // Cambiar dinámicamente el color del borde y las etiquetas según los 3 estados
-                card.className = "bg-gray-800 p-6 rounded-xl border-2 shadow-md flex flex-col justify-between transition-all duration-300 ";
+                // Reiniciamos clases estéticas base manteniendo el diseño compacto cuadrado
+                card.className = "modulo-cuadrado bg-gray-800 p-3 rounded-xl border-2 shadow-md flex flex-col justify-between transition-all duration-300 text-center ";
+                
                 if (puesto.estadoActual === 'Presente') {
-                    card.classList.add('border-emerald-500', 'shadow-emerald-950/40');
-                    txtEstado.innerText = "PRESENTE [VERDE]";
-                    txtEstado.className = "text-xs font-black uppercase tracking-wider text-emerald-400";
+                    card.classList.add('border-emerald-500', 'shadow-emerald-950/30');
+                    txtEstado.innerText = "PRESENTE";
+                    txtEstado.className = "font-black tracking-tight text-emerald-400 text-[10px]";
                 } else if (puesto.estadoActual === 'Ausencia temporal') {
-                    card.classList.add('border-amber-500', 'shadow-amber-950/40');
-                    txtEstado.innerText = "AUSENCIA [AMARILLO]";
-                    txtEstado.className = "text-xs font-black uppercase tracking-wider text-amber-400";
+                    card.classList.add('border-amber-500', 'shadow-amber-950/30');
+                    txtEstado.innerText = "AUSENTE";
+                    txtEstado.className = "font-black tracking-tight text-amber-400 text-[10px]";
                 } else {
-                    card.classList.add('border-red-600', 'shadow-red-950/40');
-                    txtEstado.innerText = "DISPONIBLE [ROJO]";
-                    txtEstado.className = "text-xs font-black uppercase tracking-wider text-red-500";
+                    card.classList.add('border-red-600', 'shadow-red-950/30');
+                    txtEstado.innerText = "DISPONIBLE";
+                    txtEstado.className = "font-black tracking-tight text-red-500 text-[10px]";
                 }
             });
         }
@@ -223,17 +221,21 @@
         }
 
         function resetearPuestosUI() {
-            for(let id=1; id<=2; id++) {
-                document.getElementById(`modulo-${id}`).className = "bg-gray-800 p-6 rounded-xl border-2 border-red-600 shadow-md flex flex-col justify-between";
-                document.getElementById(`estado-txt-${id}`).innerText = "DISPONIBLE [ROJO]";
-                document.getElementById(`estado-txt-${id}`).className = "text-xs font-black uppercase tracking-wider text-red-500";
-                document.getElementById(`alumno-${id}`).innerText = "Vacío";
-                document.getElementById(`alumno-${id}`).className = "text-2xl font-bold text-gray-400";
-                document.getElementById(`codigo-${id}`).innerText = "Sin registro";
-                document.getElementById(`t-presencia-${id}`).innerText = "0s";
-                document.getElementById(`t-ausencia-${id}`).innerText = "0s";
+            // Escalado dinámico para limpiar perfectamente las 35 carpetas al cerrar sesión
+            for(let id = 1; id <= TOTAL_MODULOS; id++) {
+                const card = document.getElementById(`modulo-${id}`);
+                if(card) {
+                    card.className = "modulo-cuadrado bg-gray-800 p-3 rounded-xl border-2 border-red-600 shadow-md flex flex-col justify-between text-center";
+                    document.getElementById(`estado-txt-${id}`).innerText = "DISPONIBLE";
+                    document.getElementById(`estado-txt-${id}`).className = "font-black tracking-tight text-red-500 text-[10px]";
+                    document.getElementById(`alumno-${id}`).innerText = "Vacío";
+                    document.getElementById(`alumno-${id}`).className = "text-xs font-bold text-gray-400 line-clamp-2 leading-tight max-w-full";
+                    document.getElementById(`codigo-${id}`).innerText = "Sin registro";
+                    document.getElementById(`t-presencia-${id}`).innerText = "0s";
+                    document.getElementById(`t-ausencia-${id}`).innerText = "0s";
+                }
             }
         }
-    </script>
+    </script> 
 </body>
 </html>

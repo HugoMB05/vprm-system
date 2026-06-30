@@ -1,7 +1,13 @@
 package com.fiis.vprm.model;
 
-import jakarta.persistence.*;
 import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "sesiones")
@@ -18,10 +24,10 @@ public class Sesion {
     @Column(name = "duracion_minutos", nullable = false)
     private Integer duracionMinutos;
 
-    @Column(name = "hora_inicio")
+@Column(name = "fecha_inicio")
     private LocalDateTime horaInicio = LocalDateTime.now();
 
-    @Column(name = "hora_fin")
+    @Column(name = "fecha_fin")
     private LocalDateTime horaFin;
 
     public Sesion() {}
@@ -40,4 +46,6 @@ public class Sesion {
 
     public LocalDateTime getHoraFin() { return horaFin; }
     public void setHoraFin(LocalDateTime horaFin) { this.horaFin = horaFin; }
+
+    
 }

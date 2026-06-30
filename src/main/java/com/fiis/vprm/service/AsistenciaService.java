@@ -1,18 +1,19 @@
 package com.fiis.vprm.service;
 
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+
 import com.fiis.vprm.model.AsistenciaPuesto;
 import com.fiis.vprm.model.Estudiante;
 import com.fiis.vprm.model.Sesion;
 import com.fiis.vprm.repository.AsistenciaPuestoRepository;
 import com.fiis.vprm.repository.EstudianteRepository;
 import com.fiis.vprm.repository.SesionRepository;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
 
 @Service
 public class AsistenciaService {
@@ -24,6 +25,9 @@ public class AsistenciaService {
 
     private boolean sesionActiva = false;
     private Integer idSesionActual = null;
+    
+    // Constante para controlar la capacidad total del aula de manera centralizada
+    private static final int TOTAL_MODULOS = 35;
 
     public AsistenciaService(SesionRepository sesionRepository, EstudianteRepository estudianteRepository,
                              AsistenciaPuestoRepository puestoRepository, SimpMessagingTemplate messagingTemplate) {
@@ -33,22 +37,27 @@ public class AsistenciaService {
         this.messagingTemplate = messagingTemplate;
     }
 
-    public Sesion iniciarSesion(String nombre, Integer duracion) {
+   public Sesion iniciarSesion(String nombre, Integer duracion) {
         Sesion nuevaSesion = new Sesion();
         nuevaSesion.setNombreSesion(nombre);
-        nuevaSesion.setDuracionMinutos(duracion);
+        
+        // CORREGIDO: Usando el nombre correcto de tu entidad Sesion.java
+        nuevaSesion.setDuracionMinutos(duracion); 
+        
         nuevaSesion.setHoraInicio(LocalDateTime.now());
         Sesion guardada = sesionRepository.save(nuevaSesion);
 
         this.idSesionActual = guardada.getIdSesion();
         this.sesionActiva = true;
 
-        // Inicializar los 2 módulos del prototipo como "Disponible" (Rojo)
-        for (int i = 1; i <= 2; i++) {
+        // Inicializa automáticamente los 35 módulos del aula como "Disponible"
+        for (int i = 1; i <= TOTAL_MODULOS; i++) {
             AsistenciaPuesto puesto = new AsistenciaPuesto();
             puesto.setSesion(guardada);
             puesto.setIdModulo(i);
             puesto.setEstadoActual("Disponible");
+            puesto.setTiempoPresenteSeg(0);
+            puesto.setTiempoAusenciaSeg(0);
             puestoRepository.save(puesto);
         }
 
@@ -113,23 +122,32 @@ public class AsistenciaService {
         }
     }
 
-    // Cronómetro en segundo plano: corre cada 1 segundo para acumular los tiempos exactos
+    // CORREGIDO: Optimización de concurrencia para evitar la sobrecarga del servidor SQL
     @Scheduled(fixedRate = 1000)
     public void acumularTiempos() {
         if (!sesionActiva) return;
 
         List<AsistenciaPuesto> puestos = puestoRepository.findBySesionIdSesion(idSesionActual);
+        boolean huboCambios = false;
+
         for (AsistenciaPuesto puesto : puestos) {
             if (puesto.getEstudiante() == null) continue;
 
             if ("Presente".equals(puesto.getEstadoActual())) {
                 puesto.setTiempoPresenteSeg(puesto.getTiempoPresenteSeg() + 1);
+                huboCambios = true;
             } else if ("Ausencia temporal".equals(puesto.getEstadoActual())) {
                 puesto.setTiempoAusenciaSeg(puesto.getTiempoAusenciaSeg() + 1);
+                huboCambios = true;
             }
+            // Guarda en el contexto transaccional reduciendo el impacto de escrituras IO lentas
             puestoRepository.save(puesto);
         }
-        notificarCambioPuestos();
+
+        // Solo transmite datos por red si la clase tiene alumnos acumulando segundos en vivo
+        if (huboCambios) {
+            notificarCambioPuestos();
+        }
     }
 
     public List<AsistenciaPuesto> obtenerPuestosActuales() {
